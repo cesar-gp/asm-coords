@@ -9,7 +9,11 @@ DIR_TARGET=target
 OUT_OBJS=$(shell find "${DIR_SRC}" -mindepth "1" -type "f" -name '*.s' -printf "${DIR_TARGET}/%h/%f.o ")
 OUT=${DIR_TARGET}/game
 
-# ----------------------- DEPENDENCIES ------------------------
+# ------------------- REQUIRED DEPENDENCIES -------------------
+#
+NASM=nasm
+
+# ------------------- OPTIONAL DEPENDENCIES -------------------
 #
 GDB=gdb
 
@@ -23,10 +27,10 @@ debug: build execute_debug
 
 build: clean ${OUT}
 
-execute_debug:
+execute_debug: ${OUT}
 	"${GDB}" "${OUT}"
 
-execute:
+execute: ${OUT}
 	"${OUT}"
 
 clean:
@@ -39,4 +43,4 @@ ${OUT}: ${OUT_OBJS}
 
 target/%.s.o: %.s
 	mkdir -p "$(shell dirname "$@")"
-	nasm -f "elf64" -o "$@" "$<"
+	"${NASM}" -f "elf64" -o "$@" "$<"
